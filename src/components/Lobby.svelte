@@ -165,6 +165,7 @@
     {#if p.id === view.me}<small>{t('you')}</small>{/if}
     {#if p.id === view.host}<small>{t('host')}</small>{/if}
     {#if p.bot}{@const level = p.level ?? 'journeyman'}<small class="rank"><span class="sr-only">{t('bot')}: </span><BotRank {level} decorative />{t(`level_${level}`)}</small>{/if}
+    {#if tappable}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>{/if}
   </svelte:element>
 {/snippet}
 
@@ -189,7 +190,7 @@
     <div class="chairs" role="list">
       {#each seated as p, i (p.id)}{@render playerRow(p, i + 1)}{/each}
     </div>
-    <p class="hint">{t('tableOrder')}</p>
+    <p class="hint">{t('tableOrder')} {isHost ? t('tapHintHost') : t('tapHint')}</p>
     <div class="row">
       {#if amSeated}
         <button class="btn small quiet" type="button" onclick={(e) => act('sit', { seated: false }, e)}>{t('watch')}</button>
@@ -357,6 +358,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .chev {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-right: -4px;
+    fill: none;
+    stroke: var(--mute);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .player small {
     padding: 3px 7px 2px;

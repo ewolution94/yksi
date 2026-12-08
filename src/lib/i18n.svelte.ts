@@ -66,6 +66,8 @@ const STRINGS = {
     ok: 'OK',
     close: 'Schließen',
     you: 'Du',
+    tapHint: 'Tipp auf deinen Namen, um dein Siegel zu ändern.',
+    tapHintHost: 'Tipp auf deinen Namen, um dein Siegel zu ändern. Tipp auf andere, um ihr Menü zu öffnen.',
     host: 'Gastgeber',
     bot: 'Bot',
 
@@ -311,6 +313,8 @@ const STRINGS = {
     ok: 'OK',
     close: 'Close',
     you: 'You',
+    tapHint: 'Tap your name to change your look.',
+    tapHintHost: 'Tap your name to change your look. Tap a player for their menu.',
     host: 'Host',
     bot: 'Bot',
 
