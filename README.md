@@ -124,8 +124,9 @@ This mirrors Würfle and Stammtisch:
 ```
 server/
   server.mjs     the production server: the API on Folio's shared one (vendor/ewo/server: /healthz, the
-                 built page, headers, the Census and feedback forwarders; change it in Folio)
-  api.mjs        the rooms over HTTP and SSE
+                 built page, headers, the Census and feedback forwarders, the rooms over HTTP and SSE in
+                 room-api.mjs; change it in Folio)
+  api.mjs        what the shared room API needs to know about Yksi: the lobby's choices, the token
   rooms.mjs      tables with a code, seats, the host, bots and their reflexes, the clock, the rounds
   rules.mjs      the game as a pure state machine (also run by the page for games against bots)
   bots.mjs       the three ranks
