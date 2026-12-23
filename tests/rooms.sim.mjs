@@ -13,7 +13,7 @@ function playOut(clock, t, maxMs = 12 * 60 * 60_000, person = null) {
   const page = t.pages[0];
   for (let ms = 0; ms < maxMs && page.view.phase === 'play'; ms += 500) {
     const g = page.view.game;
-    if (g.state.phase === 'scored') for (const seat of t.seats) if (!g.ready.includes(seat.player)) t.act(seat, 'next');
+    if (g.state.phase === 'scored') for (const seat of t.seats) if (!g.ready.includes(seat.id)) t.act(seat, 'next');
     else if (person) person();
     clock.advance(500);
   }
@@ -68,7 +68,7 @@ test('a whole match of bots and people to 200: the round results wait for "next"
         assert.ok(g.readyBy > page.view.now, 'the result waits');
         assert.ok(g.state.hands.every((h) => Array.isArray(h)), 'every hand shown at the end of a round');
       }
-      for (const seat of t.seats) if (!page.view.game.ready.includes(seat.player) && page.view.game.state.phase === 'scored') t.act(seat, 'next');
+      for (const seat of t.seats) if (!page.view.game.ready.includes(seat.id) && page.view.game.state.phase === 'scored') t.act(seat, 'next');
     } else {
       seenScored = false;
       people(t)();

@@ -11,7 +11,7 @@ function playOut(clock, t, maxMs = 12 * 60 * 60_000, person = null) {
   const page = t.pages[0];
   for (let ms = 0; ms < maxMs && page.view.phase === 'play'; ms += 500) {
     const g = page.view.game;
-    if (g.state.phase === 'scored') for (const seat of t.seats) if (!g.ready.includes(seat.player)) t.act(seat, 'next');
+    if (g.state.phase === 'scored') for (const seat of t.seats) if (!g.ready.includes(seat.id)) t.act(seat, 'next');
     else if (person) person();
     clock.advance(500);
   }
@@ -54,7 +54,7 @@ test('a room: the host makes it, others join by its code, everyone sees the same
   assert.deepEqual(t.pages[0].view.settings, DEFAULT_SETTINGS);
   assert.deepEqual(t.pages[0].view.rules, RULES);
   assert.equal(t.pages[0].view.order.length, 3);
-  assert.equal(t.pages[1].view.host, t.host.player);
+  assert.equal(t.pages[1].view.host, t.host.id);
   assert.deepEqual(rooms.info(t.code), { code: t.code, phase: 'lobby', players: 3, full: false });
   refused(() => rooms.join('ZZZZ', { name: 'X' }), 'no-room');
   refused(() => rooms.create({ name: '' }), 'name');
@@ -165,7 +165,7 @@ test('a watcher sees the match and has no seat', () => {
   const { rooms } = setup();
   const t = table(rooms, 1);
   const late = rooms.join(t.code, { name: 'Zoe' });
-  t.act(t.host, 'move', { player: late.player, seated: false });
+  t.act(t.host, 'move', { player: late.id, seated: false });
   t.act(t.host, 'start');
   const page = watch(rooms, t.code, late.player);
   assert.equal(page.view.game.seat, -1);
