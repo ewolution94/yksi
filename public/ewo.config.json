@@ -14,6 +14,7 @@
     }
   },
   "notices": [
+    {"note": "A double tap on “End the match” only asks: the match goes on until you say yes.", "title": {"en": "A double tap doesn't end the game", "de": "Doppeltipp beendet keine Partie"}, "body": {"de": "Ein Doppeltipp auf „Partie beenden“ fragt nur noch nach: Die Partie läuft weiter, bis du Ja sagst."}, "href": "/"},
     {
       "note": "A double tap on the stock draws one card and leaves you the choice to play it.",
       "title": {
