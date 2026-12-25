@@ -31,9 +31,10 @@
   });
   const left = $derived(match.readyBy ? Math.ceil(driver.left(match.readyBy, now) / 1000) : 0);
 
-  // A little fanfare for the one who went out.
+  // A little fanfare for the one who went out: once, not again with every view that says who's ready.
+  const mine = $derived(winner === match.me && winner >= 0);
   $effect(() => {
-    if (winner === match.me && winner >= 0) play.out();
+    if (mine) play.out();
   });
 
   let error = $state('');

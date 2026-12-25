@@ -4,10 +4,10 @@
 // finished games go into the record (`yksi:record`): games played and won, for the start page. From
 // Würfle's src/lib/solo.svelte.ts; the bots' timing is the rooms' (server/rooms.mjs).
 
-import { act, createGame, moves, standings, totals, view as ruleView } from '../../server/rules.mjs';
+import { act, cleanRules, COLOURS, createGame, makeDeck, moves, PLAYERS, standings, totals, view as ruleView } from '../../server/rules.mjs';
 import { botMove, botReflex } from '../../server/bots.mjs';
 import type { Level, MatchState, Move, Rules, TableEvent } from './api';
-import { randomAvatar, type Avatar } from './avatar';
+import { isAvatar, randomAvatar, type Avatar } from './avatar';
 import type { Driver, MatchView, Person } from './match';
 
 const GAME = 'yksi:solo';
@@ -67,13 +67,47 @@ function write(key: string, value: unknown) {
   }
 }
 
-export const record = $state<SoloRecord>(read<SoloRecord>(RECORD) ?? { played: 0, won: 0 });
+/** The record as it's kept now, or null: a damaged one counts from nothing again, never as NaN. */
+function savedRecord(): SoloRecord | null {
+  const r = read<SoloRecord>(RECORD);
+  if (!r || typeof r !== 'object') return null;
+  const count = (n: unknown) => (Number.isSafeInteger(n) && (n as number) > 0 ? (n as number) : 0);
+  return { played: Math.max(count(r.played), count(r.won)), won: count(r.won) };
+}
+
+export const record = $state<SoloRecord>(savedRecord() ?? { played: 0, won: 0 });
+
+/** Can this save be played on? Every card of the deck exactly once, and all the rest the rules read. */
+function playable(s: Saved | null): s is Saved {
+  try {
+    const g = s!.state as any;
+    if (g.phase !== 'play' && g.phase !== 'scored') return false;
+    if (!Number.isInteger(g.players) || g.players < PLAYERS.min || g.players > PLAYERS.max) return false;
+    const seat = (x: unknown) => Number.isInteger(x) && (x as number) >= 0 && (x as number) < g.players;
+    const each = (x: unknown, ok: (one: any) => boolean) => Array.isArray(x) && x.length === g.players && x.every(ok);
+    if (!seat(g.turn) || !seat(g.dealer) || (g.dir !== 1 && g.dir !== -1) || !Number.isInteger(g.round) || !Number.isInteger(g.stuck)) return false;
+    if (!each(g.hands, Array.isArray) || !each(g.lacked, Array.isArray) || !each(g.totals, Number.isFinite) || !each(g.fours, (f) => Number.isInteger(f.played))) return false;
+    const cards = [...g.hands.flat(), ...g.stock, ...g.pile];
+    const deck = new Set(makeDeck());
+    if (!g.pile.length || cards.length !== deck.size || new Set(cards).size !== deck.size || !cards.every((c) => deck.has(c))) return false;
+    if (!(COLOURS as readonly unknown[]).includes(g.colour) && !(g.colour === null && g.pile.at(-1).startsWith('w'))) return false;
+    if (g.open !== null && !seat(g.open)) return false;
+    if (g.pending && !(seat(g.pending.seat) && seat(g.pending.victim) && Number.isInteger(g.pending.count))) return false;
+    if (g.phase === 'scored' ? !each(g.result?.hands, Array.isArray) || !each(g.result.points, Number.isFinite) || !seat(g.winner) : g.hands.some((h: unknown[]) => !h.length)) return false;
+    if (!g.history.every((h: any) => seat(h.winner) && each(h.points, Number.isFinite))) return false;
+    cleanRules(g.rules);
+    cleanRules({ ...s!.setup.rules });
+    if (typeof s!.id !== 'string' || typeof s!.setup.bots !== 'number' || s!.people.length !== g.players) return false;
+    return s!.people.every((p, i) => typeof p.name === 'string' && isAvatar(p.avatar) && p.bot === i > 0);
+  } catch {
+    return false;
+  }
+}
 
 /** A solo game left unfinished on this device, if any. */
 export const savedSolo = () => {
   const s = read<Saved>(GAME);
-  const phase = (s?.state as { phase?: string } | undefined)?.phase;
-  return s && (phase === 'play' || phase === 'scored') ? s : null;
+  return playable(s) ? s : null;
 };
 
 export class Solo implements Driver {
@@ -97,8 +131,8 @@ export class Solo implements Driver {
       this.#setup = saved.setup;
       this.#people = saved.people;
       this.#state = saved.state;
-      this.#events = saved.events ?? [];
-      this.#seq = saved.seq ?? 0;
+      this.#events = Array.isArray(saved.events) ? saved.events.filter((e) => Number.isInteger(e?.n)) : [];
+      this.#seq = Math.max(Number.isInteger(saved.seq) ? saved.seq : 0, this.#events.at(-1)?.n ?? 0);
       this.#id = saved.id;
     } else {
       this.#setup = setup;
@@ -178,8 +212,10 @@ export class Solo implements Driver {
     write(GAME, null);
     const first = (standings(this.#state) as { seat: number; place: number }[]).find((s) => s.seat === 0);
     this.won = first?.place === 1;
-    record.played += 1;
-    if (this.won) record.won += 1;
+    // Another tab may have finished games since this page opened: count on from what's kept.
+    const kept = savedRecord() ?? record;
+    record.played = kept.played + 1;
+    record.won = kept.won + (this.won ? 1 : 0);
     write(RECORD, { ...record });
   }
 

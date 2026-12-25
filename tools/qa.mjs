@@ -124,10 +124,13 @@ async function step(p) {
   const { what, tap } = await p.page.evaluate(
     ([forget]) => {
       let tap = null;
-      // A tap where a finger lands on a card in the fan: its visible strip, near its left edge.
+      // A tap where a finger lands on a card in the fan: the middle of what shows of it (near the corner of
+      // a tilted card's box lies its neighbour: the run hung there with two cards left).
       const point = (el) => {
         const r = el.getBoundingClientRect();
-        return [r.x + Math.min(14, r.width / 3), r.y + r.height * 0.45];
+        const y = r.y + r.height * 0.45;
+        const xs = Array.from({ length: Math.floor(r.width / 3) }, (_, i) => r.x + i * 3).filter((x) => el.contains(document.elementFromPoint(x, y)));
+        return [xs[xs.length >> 1] ?? r.x + r.width / 2, y];
       };
       if (document.querySelector('.final')) return { what: 'final' };
       const next = document.querySelector('.result .btn.primary');

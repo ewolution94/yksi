@@ -50,7 +50,7 @@
   let width = $state(360);
   let sel: string | null = $state(null);
   /** The card in the air: still drawn here until it has landed, but out of the fan. */
-  let air = $state<{ key: string; id: string; transform: string; landed: boolean } | null>(null);
+  let air = $state<{ key: string; id: string; transform: string; landed: boolean; taken?: boolean } | null>(null);
   let shaking: string | null = $state(null);
   /** The card under a finger that's dragging it, and where it is. */
   let drag = $state<Dragged | null>(null);
@@ -97,6 +97,14 @@
   // Landed, and the server's hand no longer has it: from now on it's the table's to draw.
   $effect(() => {
     if (air?.landed && !items.some((c) => c.key === air!.key)) air = null;
+  });
+  // The server has taken it, and a later hand holds it again (dealt anew while the connection was gone):
+  // back into the fan, or it would hang over the table and keep the hand shut.
+  let seen: string[] = [];
+  $effect(() => {
+    const news = cards !== seen;
+    seen = cards;
+    if (news && air?.landed && air.taken && cards.includes(air.id)) air = null;
   });
   /** Drawn in a steady order, so the card in the air keeps its element (and its transition). */
   const list = $derived(air && !items.some((c) => c.key === air!.key) ? [...items, { id: air.id, key: air.key }] : items);
@@ -167,6 +175,7 @@
     sel = null;
     try {
       await onplay(id);
+      if (air?.key === key) air = { ...air, taken: true };
     } catch {
       air = null;
       flying('', 0);

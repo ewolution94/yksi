@@ -167,7 +167,7 @@ export type Move =
   | { type: 'colour'; colour: Colour }
   | { type: 'call' }
   | { type: 'catch' }
-  | { type: 'jump'; card: string; colour?: Colour; call?: boolean };
+  | { type: 'jump'; card: string; colour?: Colour; call?: boolean; swap?: number };
 
 export interface Seat {
   code: string;

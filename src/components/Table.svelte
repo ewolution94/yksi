@@ -97,8 +97,10 @@
 
   /** A card that asks first: a wild (its colour), a 7 under 7-0 (whom to swap with). */
   let asking: { card: string; kind: 'colour' | 'swap' } | null = $state(null);
+  // The question goes once its card can't be played any more: the turn's over, or someone laid another
+  // card on the one you were jumping in on.
   $effect(() => {
-    if (!myTurn) asking = null;
+    if (asking && !(myTurn ? s.playable : jumpable).includes(asking.card)) asking = null;
   });
   const swaps = (card: string) => Boolean(s.rules.sevenZero) && parse(card)?.f === '7' && hand.length > 1;
 
@@ -119,10 +121,20 @@
 
   function playCard(card: string, extra: { colour?: Colour; swap?: number } = {}) {
     // Out of turn, a card identical to the top one jumps in (the house rule).
-    const move: Move = !myTurn && jumpable.includes(card) ? { type: 'jump', card, ...(extra.colour ? { colour: extra.colour } : {}) } : { type: 'play', card, ...extra };
+    const move: Move = !myTurn && jumpable.includes(card) ? { type: 'jump', card, ...extra } : { type: 'play', card, ...extra };
     if (armed) move.call = true;
     armed = false;
     return send(move);
+  }
+
+  // The stock and the button under your thumb draw, then keep what was drawn. Cards are tapped twice,
+  // so a double tap here comes naturally: its second tap mustn't keep the card before you've seen it.
+  let drawnAt = 0;
+  $effect(() => {
+    if (s.drawn) drawnAt = performance.now();
+  });
+  function keep(e: Event) {
+    if (performance.now() - drawnAt > 600) void send({ type: 'pass' }, e).catch(() => {});
   }
 
   function choose(c: Colour) {
@@ -293,7 +305,7 @@
         class="stock"
         type="button"
         disabled={!myTurn || Boolean(asking) || s.colour === null}
-        onclick={(e) => void send(s.drawn ? { type: 'pass' } : { type: 'draw' }, e).catch(() => {})}
+        onclick={(e) => (s.drawn ? keep(e) : void send({ type: 'draw' }, e).catch(() => {}))}
         aria-label={s.drawn ? t('keep') : t('drawBtn', { n: s.stock })}
       >
         {#each { length: Math.min(4, Math.max(1, Math.ceil(s.stock / 12))) } as _, k (k)}
@@ -309,9 +321,8 @@
         {#if s.colour && top && isWild(parse(top)?.f ?? '0')}<span class="halo" style:--c={INK[s.colour]}></span>{/if}
       </div>
     </div>
-    {#if s.colour}
-      <p class="colour"><span class="mark">{@html signSvg(s.colour)}</span>{t('inPlay', { colour: colourName(s.colour, i18n.lang) })}{#if pending}<b class="owed">+{pending.count}</b>{/if}</p>
-    {/if}
+    <!-- Its place is there before a colour is (a Wild turned up first), so the table doesn't move when it comes. -->
+    <p class="colour" class:none={!s.colour}><span class="mark">{@html signSvg(s.colour ?? 'r')}</span>{t('inPlay', { colour: colourName(s.colour ?? 'r', i18n.lang) })}{#if pending}<b class="owed">+{pending.count}</b>{/if}</p>
   </div>
 
   <div class="dock">
@@ -375,7 +386,7 @@
 
     <div class="actions">
       {#if myTurn && s.drawn}
-        <button class="btn small" type="button" onclick={(e) => void send({ type: 'pass' }, e).catch(() => {})}>{t('keep')}</button>
+        <button class="btn small" type="button" onclick={keep}>{t('keep')}</button>
       {:else if myTurn && !challengedByMe && s.colour !== null}
         <button class="btn small" type="button" onclick={(e) => void send({ type: 'draw' }, e).catch(() => {})}>{owed ? t('drawN', { n: owed }) : t('draw')}</button>
       {/if}
@@ -698,6 +709,9 @@
     font: 800 12px/1 var(--display);
     text-align: center;
     box-shadow: var(--card-shadow);
+  }
+  .colour.none {
+    visibility: hidden;
   }
   .colour {
     position: relative;

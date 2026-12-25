@@ -2,9 +2,50 @@
   "app": "yksi",
   "version": 1,
   "settings": {
-    "lang": { "family": true, "default": "de" },
-    "theme": { "family": true },
-    "sounds": { "family": true }
+    "lang": {
+      "family": true,
+      "default": "de"
+    },
+    "theme": {
+      "family": true
+    },
+    "sounds": {
+      "family": true
+    }
   },
-  "notices": []
+  "notices": [
+    {
+      "note": "A double tap on the stock draws one card and leaves you the choice to play it.",
+      "title": {
+        "en": "Draw, then decide",
+        "de": "Ziehen, dann entscheiden"
+      },
+      "body": {
+        "de": "Doppelt auf den Stapel getippt? Du ziehst jetzt eine Karte und entscheidest selbst, ob du sie spielst oder behältst."
+      },
+      "href": "/"
+    },
+    {
+      "note": "With jump-in and swapping sevens on, you can jump in with a 7 and pick whom to swap with.",
+      "title": {
+        "en": "Jump in with a 7",
+        "de": "Mit der 7 dazwischenwerfen"
+      },
+      "body": {
+        "de": "Sind Dazwischenwerfen und der Siebener-Tausch an, geht beides zusammen: Wirf die gleiche 7 dazwischen und such dir aus, mit wem du tauschst."
+      },
+      "href": "/"
+    },
+    {
+      "note": "Come back to a table on a slow connection and your seat and your hand are still yours.",
+      "title": {
+        "en": "Your seat waits for you",
+        "de": "Dein Platz wartet auf dich"
+      },
+      "body": {
+        "de": "Kommst du mit langsamer Verbindung an einen Tisch zurück, behältst du deinen Platz und deine Karten."
+      },
+      "href": "/"
+    }
+  ]
 }
