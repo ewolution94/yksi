@@ -75,13 +75,14 @@ jobs:
           curl -s -N --max-time 2 "$base/api/rooms/$code/events?p=$guestId" > guest.txt || true
           grep -q '"phase":"play"' guest.txt
           grep -q '"target":200' guest.txt
-          grep -Eq '"counts":\[7,7,7\]' guest.txt
-          # The guest's own hand is there, and only one hand: seven cards.
+          # Seven cards each; nine for the one who starts when a +2 is turned up first (one deal in twelve).
+          grep -Eq '"counts":\[(7,7,7|9,7,7|7,9,7|7,7,9)\]' guest.txt
+          # The guest's own hand is there, and only one hand.
           node -e '
             const text = require("fs").readFileSync("guest.txt", "utf8");
             const view = JSON.parse(text.split("\n").find((l) => l.startsWith("data: {")).slice(6));
             const s = view.game.state;
-            if (!Array.isArray(s.hand) || s.hand.length !== 7) throw new Error("no hand of seven");
+            if (!Array.isArray(s.hand) || s.hand.length !== s.counts[view.game.seat]) throw new Error("no hand of its own");
             if (s.hands !== null) throw new Error("other hands leaked");
           '
           # A move that isn't one is refused.
