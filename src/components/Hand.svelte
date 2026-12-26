@@ -112,7 +112,7 @@
   // The fan from the kit: few cards are held bigger, a full hand shrinks to fit (never below 58 px,
   // for Doppelkopf's twelve) and goes to two rows; a laptop's wider table lets them grow a little.
   const keys = $derived(items.filter((c) => c.key !== air?.key).map((c) => c.key));
-  const sizes = $derived<[number, number, number]>(width > 600 ? [124, 112, 100] : [104, 92, 84]);
+  const sizes = $derived<[number, number, number]>(width > 800 ? [168, 152, 136] : width > 600 ? [124, 112, 100] : [104, 92, 84]);
   // The hand's box keeps one height all game: the tallest any hand gets at this width (a few cards,
   // held big), with the cards at its foot. A card leaving the hand or one drawn changes their size,
   // never the box, so the table above never moves (Stichle e28b833; the user, 2026-10-13: "it cannot

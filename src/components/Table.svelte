@@ -461,7 +461,21 @@
   /* On a wide screen: one table in the middle (learnings/ui-preferences.md). */
   @media (min-width: 720px) {
     .table {
-      padding-inline: max(16px, calc((100vw - 640px) / 2));
+      padding-inline: max(16px, calc((100vw - var(--table, 640px)) / 2));
+    }
+  }
+  /* On a big monitor: a bigger table and bigger cards, and the hand stays near the piles. */
+  @media (min-width: 1200px) and (min-height: 1000px) {
+    .table {
+      --table: 900px;
+      padding-block: max(6px, calc((100dvh - 1100px) / 2));
+    }
+    .table .stock,
+    .table .pile {
+      width: 172px;
+    }
+    .table .ring {
+      width: 330px;
     }
   }
 
