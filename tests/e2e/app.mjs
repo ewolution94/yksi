@@ -340,6 +340,26 @@ export default {
       await page.waitForTimeout(500);
       assert.equal(await page.evaluate(() => window.notes), once, 'the fanfare played again');
     },
+    'a card held up closes with a tap beside it, not with one on it': async (t) => {
+      const page = await t.page({ ...t.PHONE, storage: solo() });
+      await page.goto(`${t.base}/solo`);
+      await card(page, 'Red 1').waitFor();
+      await t.still(page);
+      const b = await middle(card(page, 'Red 1'));
+      await page.mouse.move(b.x, b.y);
+      await page.mouse.down();
+      await page.locator('.stage').waitFor();
+      await page.mouse.up();
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator('.stage').count(), 1, 'the hold that opened it closed it');
+      const big = await middle(page.locator('.stage .big'));
+      await page.mouse.click(big.x, big.y);
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('.stage').count(), 1, 'a tap on the card closed it');
+      await page.mouse.click(12, big.y);
+      await page.locator('.stage').waitFor({ state: 'detached' });
+      assert.equal((await kept(page, 'yksi:solo')).state.hands[0].length, 4, 'the tap played a card');
+    },
     'dragging a card onto the pile with the mouse': async (t) => {
       const page = await t.page({ storage: solo() });
       await page.goto(`${t.base}/solo`);
