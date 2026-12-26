@@ -14,6 +14,7 @@
     }
   },
   "notices": [
+    {"note": "On a wide screen, the lobby shows the table and its settings side by side.", "title": {"en": "The lobby at a glance", "de": "Die Lobby auf einen Blick"}, "body": {"de": "Auf einem breiten Bildschirm stehen der Tisch und die Einstellungen jetzt nebeneinander, und Start ist ohne Scrollen da."}, "href": "/"},
     {"note": "On a big monitor, the table and its cards are larger.", "title": {"en": "A bigger table", "de": "Ein größerer Tisch"}, "body": {"de": "Auf einem großen Monitor nutzt der Tisch den Platz: Stapel und Karten sind größer, und alles rückt zusammen."}, "href": "/"},
     {"note": "A card held up closes with a tap beside it.", "title": {"en": "Tap beside the big card", "de": "Neben die große Karte tippen"}, "body": {"de": "Hältst du eine Karte groß vor dich, schließt sie jetzt auch ein Tippen daneben, nicht nur der Knopf."}, "href": "/"},
     {"note": "A double tap on “End the match” only asks: the match goes on until you say yes.", "title": {"en": "A double tap doesn't end the game", "de": "Doppeltipp beendet keine Partie"}, "body": {"de": "Ein Doppeltipp auf „Partie beenden“ fragt nur noch nach: Die Partie läuft weiter, bis du Ja sagst."}, "href": "/"},
